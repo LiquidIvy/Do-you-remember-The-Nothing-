@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The NeverEnding Story — SLIM API</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <style>
+    /* ─── RESET ─────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    /* ─── TOKENS ─────────────────────────────────────────────────── */
+    :root {
+      --void:        #07070F;
+      --night:       #0D0B1E;
+      --deep-purple: #1A0A3A;
+      --violet:      #7C3AED;
+      --violet-dim:  #4C1D95;
+      --cyan:        #06B6D4;
+      --cyan-dim:    #164E63;
+      --starlight:   #EDE9FE;
+      --body-text:   #C4B5FD;
+      --muted:       #7C6FA0;
+      --ccb-pink:    #F9A8D4;
+      --ccb-dim:     #831843;
+      --seal-gold:   #F59E0B;
+
+      --font-display: 'Playfair Display', Georgia, serif;
+      --font-body:    'Inter', system-ui, sans-serif;
+      --font-mono:    'JetBrains Mono', 'Courier New', monospace;
+
+      --max-width: 860px;
+      --section-pad: 5rem 2rem;
+    }
+
+    /* ─── BASE ───────────────────────────────────────────────────── */
+    body {
+      background: var(--void);
+      color: var(--starlight);
+      font-family: var(--font-body);
+      font-size: 1.05rem;
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ─── HERO ───────────────────────────────────────────────────── */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 4rem 2rem 6rem;
+      overflow: hidden;
+      background: var(--void);
+    }
+
+    #starfield {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      max-width: 780px;
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 2rem;
+      opacity: 0.9;
+    }
+
+    .hero-question {
+      font-family: var(--font-display);
+      font-size: clamp(2.8rem, 7vw, 5.5rem);
+      font-weight: 900;
+      line-height: 1.08;
+      color: #fff;
+      margin-bottom: 2rem;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-question em {
+      font-style: italic;
+      color: var(--violet);
+    }
+
+    .hero-sub {
+      font-size: 1.2rem;
+      font-weight: 300;
+      color: var(--body-text);
+      max-width: 560px;
+      margin: 0 auto 3rem;
+      line-height: 1.65;
+    }
+
+    .hero-divider {
+      width: 60px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+      margin: 2.5rem auto;
+    }
+
+    .hero-tag {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--muted);
+      letter-spacing: 0.12em;
+    }
+
+    /* ─── SEAL LINE ──────────────────────────────────────────────── */
+    .seal-line {
+      display: block;
+      width: 100%;
+      height: 1px;
+      background: linear-gradient(90deg,
+        transparent 0%,
+        var(--cyan) 20%,
+        var(--violet) 80%,
+        transparent 100%);
+      opacity: 0.4;
+    }
+
+    /* ─── SECTIONS ───────────────────────────────────────────────── */
+    section {
+      padding: var(--section-pad);
+    }
+
+    .container {
+      max-width: var(--max-width);
+      margin: 0 auto;
+    }
+
+    .section-label {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .section-label::after {
+      content: '';
+      display: block;
+      flex: 1;
+      height: 1px;
+      background: var(--cyan-dim);
+      opacity: 0.5;
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 1.5rem;
+      color: #fff;
+    }
+
+    .section-title.violet { color: var(--violet); }
+    .section-title.cyan   { color: var(--cyan); }
+
+    p {
+      color: var(--body-text);
+      margin-bottom: 1.25rem;
+      max-width: 68ch;
+    }
+
+    p strong {
+      color: var(--starlight);
+      font-weight: 600;
+    }
+
+    p em {
+      color: var(--violet);
+      font-style: italic;
+    }
+
+    /* ─── NOTHING SECTION ────────────────────────────────────────── */
+    .section-nothing {
+      background: var(--night);
+    }
+
+    .pullquote {
+      border-left: 3px solid var(--violet);
+      padding: 1.25rem 1.75rem;
+      margin: 2.5rem 0;
+      background: rgba(124, 58, 237, 0.06);
+      border-radius: 0 8px 8px 0;
+    }
+
+    .pullquote p {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 1.2rem;
+      color: var(--starlight);
+      margin: 0;
+      max-width: 100%;
+    }
+
+    .auditor-reframe {
+      background: rgba(6, 182, 212, 0.05);
+      border: 1px solid rgba(6, 182, 212, 0.2);
+      border-radius: 10px;
+      padding: 2rem;
+      margin: 2.5rem 0;
+    }
+
+    .auditor-reframe .label {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 0.75rem;
+    }
+
+    .auditor-reframe p {
+      max-width: 100%;
+    }
+
+    .bold-close {
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #fff;
+      margin-top: 2rem;
+      line-height: 1.4;
+    }
+
+    /* ─── CHARACTER SPLIT ────────────────────────────────────────── */
+    .section-characters {
+      background: var(--void);
+      padding-top: 5rem;
+      padding-bottom: 2rem;
+    }
+
+    .character-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      margin: 3rem 0;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .char-purple {
+      background: linear-gradient(160deg, #0D0B1E 0%, #1A0A3A 100%);
+      padding: 2.5rem;
+      border-right: 1px solid rgba(124, 58, 237, 0.3);
+    }
+
+    .char-ccb {
+      background: linear-gradient(160deg, #071019 0%, #0C1A2A 100%);
+      padding: 2.5rem;
+    }
+
+    .char-label {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      margin-bottom: 0.75rem;
+    }
+
+    .char-purple .char-label { color: var(--violet); }
+    .char-ccb .char-label    { color: var(--cyan); }
+
+    .char-name {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+      line-height: 1.2;
+    }
+
+    .char-purple .char-name { color: #C4B5FD; }
+    .char-ccb .char-name    { color: var(--cyan); }
+
+    .char-role {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .char-purple .char-role { color: var(--muted); }
+    .char-ccb .char-role    { color: rgba(6,182,212,0.6); }
+
+    .char-body {
+      font-size: 0.95rem;
+      line-height: 1.65;
+      color: var(--body-text);
+      max-width: 100%;
+    }
+
+    .char-quote {
+      margin-top: 1.5rem;
+      padding: 1rem 1.25rem;
+      border-radius: 6px;
+      font-style: italic;
+      font-size: 0.9rem;
+    }
+
+    .char-purple .char-quote {
+      background: rgba(124,58,237,0.1);
+      border-left: 2px solid var(--violet);
+      color: #DDD6FE;
+    }
+
+    .char-ccb .char-quote {
+      background: rgba(6,182,212,0.07);
+      border-left: 2px solid var(--cyan);
+      color: var(--starlight);
+    }
+
+    .gmork-box {
+      margin: 3rem 0;
+      background: rgba(255,255,255,0.02);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px;
+      padding: 2rem;
+    }
+
+    .gmork-label {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.3);
+      margin-bottom: 0.75rem;
+    }
+
+    .gmork-title {
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      color: rgba(255,255,255,0.5);
+      margin-bottom: 0.75rem;
+    }
+
+    .steward-box {
+      margin: 3rem 0;
+      background: linear-gradient(135deg,
+        rgba(124,58,237,0.08) 0%,
+        rgba(6,182,212,0.06) 100%);
+      border: 1px solid rgba(124,58,237,0.2);
+      border-radius: 10px;
+      padding: 2.5rem;
+    }
+
+    /* ─── LEDGER SECTION ─────────────────────────────────────────── */
+    .section-ledger {
+      background: var(--night);
+    }
+
+    .git-analogy {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 1.5rem;
+      margin: 2.5rem 0;
+    }
+
+    .git-col {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 8px;
+      padding: 1.5rem;
+    }
+
+    .git-col-label {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      margin-bottom: 0.75rem;
+      color: var(--muted);
+    }
+
+    .git-col-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--starlight);
+      margin-bottom: 0.5rem;
+    }
+
+    .git-col-body {
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .git-arrow {
+      font-size: 1.5rem;
+      color: var(--cyan);
+      opacity: 0.5;
+    }
+
+    .replay-chain {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      line-height: 2;
+      color: var(--body-text);
+      background: rgba(0,0,0,0.3);
+      border: 1px solid rgba(6,182,212,0.15);
+      border-radius: 8px;
+      padding: 1.75rem 2rem;
+      margin: 2rem 0;
+    }
+
+    .replay-chain .phase {
+      color: var(--cyan);
+    }
+
+    .replay-chain .actor {
+      color: var(--starlight);
+    }
+
+    .replay-chain .detail {
+      color: var(--muted);
+    }
+
+    .replay-chain .recommendation {
+      color: var(--violet);
+      font-style: italic;
+    }
+
+    .replay-chain .divider {
+      border-top: 1px solid rgba(255,255,255,0.06);
+      margin: 0.5rem 0;
+    }
+
+    /* ─── PROOF SECTION ──────────────────────────────────────────── */
+    .section-proof {
+      background: linear-gradient(180deg, var(--void) 0%, #0A080F 100%);
+    }
+
+    .proof-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      margin: 2.5rem 0;
+    }
+
+    .proof-card {
+      border-radius: 10px;
+      padding: 2rem;
+    }
+
+    .proof-card.funeral {
+      background: linear-gradient(135deg, rgba(124,58,237,0.12), rgba(76,29,149,0.08));
+      border: 1px solid rgba(124,58,237,0.2);
+    }
+
+    .proof-card.slim {
+      background: linear-gradient(135deg, rgba(6,182,212,0.08), rgba(22,78,99,0.1));
+      border: 1px solid rgba(6,182,212,0.2);
+    }
+
+    .proof-card-label {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 0.75rem;
+    }
+
+    .proof-card.funeral .proof-card-label { color: var(--violet); }
+    .proof-card.slim    .proof-card-label { color: var(--cyan); }
+
+    .proof-card-title {
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--starlight);
+      margin-bottom: 1rem;
+    }
+
+    .lifecycle-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 2.5rem 0;
+      font-size: 0.9rem;
+    }
+
+    .lifecycle-table th {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-align: left;
+      padding: 0.6rem 1rem;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .lifecycle-table td {
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      vertical-align: top;
+    }
+
+    .lifecycle-table tr:last-child td { border-bottom: none; }
+
+    .lifecycle-table .step { color: var(--muted); font-family: var(--font-mono); font-size: 0.8rem; }
+    .lifecycle-table .funeral-col { color: var(--body-text); }
+    .lifecycle-table .slim-col { color: var(--cyan); }
+
+    /* ─── ARCHITECTURE SECTION ───────────────────────────────────── */
+    .section-architecture {
+      background: var(--night);
+    }
+
+    .endpoint-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+      margin: 2.5rem 0;
+    }
+
+    .endpoint-card {
+      border: 1px solid rgba(6,182,212,0.15);
+      border-radius: 8px;
+      padding: 1.5rem;
+      background: rgba(0,0,0,0.2);
+    }
+
+    .endpoint-number {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--cyan);
+      letter-spacing: 0.1em;
+      margin-bottom: 0.4rem;
+    }
+
+    .endpoint-name {
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      color: var(--starlight);
+      font-weight: 500;
+      margin-bottom: 0.6rem;
+    }
+
+    .endpoint-desc {
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .endpoint-funeral {
+      font-size: 0.78rem;
+      font-style: italic;
+      color: var(--violet);
+      margin-top: 0.5rem;
+    }
+
+    /* ─── CLOSE SECTION ──────────────────────────────────────────── */
+    .section-close {
+      background: var(--void);
+      text-align: center;
+      padding: 7rem 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .section-close::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 50% 100%,
+          rgba(124,58,237,0.15) 0%,
+          transparent 70%);
+      pointer-events: none;
+    }
+
+    .close-content {
+      position: relative;
+      z-index: 1;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .close-headline {
+      font-family: var(--font-display);
+      font-size: clamp(1.8rem, 4.5vw, 3rem);
+      font-weight: 900;
+      line-height: 1.15;
+      color: #fff;
+      margin-bottom: 1.75rem;
+    }
+
+    .close-sub {
+      font-size: 1.1rem;
+      color: var(--body-text);
+      margin-bottom: 3rem;
+      line-height: 1.7;
+    }
+
+    /* ─── CTA ────────────────────────────────────────────────────── */
+    .cta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin: 3rem auto 0;
+      max-width: 560px;
+      text-align: left;
+    }
+
+    .cta-card {
+      border-radius: 10px;
+      padding: 1.75rem;
+      border: 1px solid;
+    }
+
+    .cta-card.primary {
+      background: linear-gradient(135deg, rgba(124,58,237,0.2), rgba(76,29,149,0.15));
+      border-color: rgba(124,58,237,0.4);
+    }
+
+    .cta-card.secondary {
+      background: rgba(6,182,212,0.05);
+      border-color: rgba(6,182,212,0.2);
+    }
+
+    .cta-label {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 0.6rem;
+    }
+
+    .cta-card.primary .cta-label   { color: #C4B5FD; }
+    .cta-card.secondary .cta-label { color: var(--cyan); }
+
+    .cta-title {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--starlight);
+      margin-bottom: 0.5rem;
+    }
+
+    .cta-body {
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* ─── FOOTER ─────────────────────────────────────────────────── */
+    .footer {
+      padding: 2.5rem 2rem;
+      text-align: center;
+      border-top: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .footer p {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      margin: 0 auto;
+    }
+
+    /* ─── PRINT ──────────────────────────────────────────────────── */
+    @media print {
+      #starfield { display: none; }
+      .hero {
+        background: #07070F;
+        min-height: auto;
+        padding: 4rem 2rem;
+      }
+      body { background: #07070F; }
+      section { page-break-inside: avoid; }
+      .character-grid, .proof-grid, .endpoint-grid, .cta-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+      .git-analogy { grid-template-columns: 1fr; }
+      .git-arrow { display: none; }
+    }
+
+    /* ─── RESPONSIVE ─────────────────────────────────────────────── */
+    @media (max-width: 640px) {
+      :root { --section-pad: 3.5rem 1.25rem; }
+      .character-grid { grid-template-columns: 1fr; }
+      .char-purple { border-right: none; border-bottom: 1px solid rgba(124,58,237,0.3); }
+      .proof-grid { grid-template-columns: 1fr; }
+      .endpoint-grid { grid-template-columns: 1fr; }
+      .git-analogy { grid-template-columns: 1fr; }
+      .git-arrow { display: none; }
+      .cta-grid { grid-template-columns: 1fr; max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- HERO                                                           -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<section class="hero">
+  <canvas id="starfield"></canvas>
+  <div class="hero-content">
+    <p class="eyebrow">SLIM API — Stewardship Lifecycle Infrastructure Membership</p>
+    <h1 class="hero-question">
+      Do you remember<br><em>The Nothing?</em>
+    </h1>
+    <p class="hero-sub">
+      The force that consumed Fantasia wasn't a villain.
+      It had no face, no motive, no agenda.
+      It was simply the absence of story —
+      and it destroyed everything it touched.
+    </p>
+    <div class="hero-divider"></div>
+    <p class="hero-tag">Most compliance programs are afraid of auditors. // SLIM has a different fear.</p>
+  </div>
+</section>
+
+<span class="seal-line"></span>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- ACT I: THE NOTHING                                            -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<section class="section-nothing">
+  <div class="container">
+    <p class="section-label">Act I</p>
+    <h2 class="section-title">The Nothing Is Already<br>Inside Your Organization</h2>
+
+    <p>
+      The Nothing in the story wasn't evil. It was the <strong>absence of memory</strong> —
+      the void that rushed in when the story stopped being told.
+      Every piece of the world that disappeared into it was gone
+      not because an enemy attacked, but because nobody kept the story alive.
+    </p>
+
+    <p>
+      Institutions fail the same way. Not in catastrophes.
+      Not from hostile takeovers or headline disasters.
+      They fail when critical decisions evaporate —
+      when the rationale for a design choice, a supplier exception,
+      a process deviation exists only in the mind of one engineer
+      who just accepted a position at a competitor.
+    </p>
+
+    <p>
+      When the documentation that should have existed simply doesn't,
+      because today was busy, and tomorrow never came.
+    </p>
+
+    <div class="pullquote">
+      <p>
+        "Institutions don't fail in explosions.
+        They sink quietly. One undocumented decision at a time."
+      </p>
+    </div>
+
+    <p>
+      That absence is The Nothing.
+      And it isn't stopped by fear of auditors, by compliance mandates,
+      or by any software tool that asks people to do extra work
+      after the real work is already done.
+    </p>
+
+    <p>
+      It's stopped by keeping the story alive.
+    </p>
+
+    <div class="auditor-reframe">
+      <p class="label">The Auditor Reframe</p>
+      <p>
+        The auditor doesn't create The Nothing.
+        The auditor arrives at the edge of your institution
+        <strong>after</strong> The Nothing has already been winning.
+        They are scouts — powerful, consequential, impossible to ignore —
+        but they are the consequence, not the cause.
+      </p>
+      <p style="margin-bottom: 0;">
+        You don't win by preparing for auditors.
+        You win by making The Nothing impossible.
+      </p>
+    </div>
+
+    <p class="bold-close">
+      SLIM doesn't prepare you for auditors.<br>
+      SLIM makes The Nothing impossible.
+    </p>
+  </div>
+</section>
+
+<span class="seal-line"></span>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- ACT II: THE CHARACTERS                                        -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<section class="section-characters">
+  <div class="container">
+    <p class="section-label">Act II</p>
+    <h2 class="section-title">The Characters</h2>
+    <p>
+      Every mythology needs characters whose roles reflect the stakes.
+      SLIM has two — and they aren't interchangeable.
+      They represent opposite forces in the war against institutional amnesia.
+    </p>
+  </div>
+
+  <div class="container">
+    <div class="character-grid">
+      <!-- PURPLE -->
+      <div class="char-purple">
+        <p class="char-label">Character One</p>
+        <h3 class="char-name">Purple Starry Nights</h3>
+        <p class="char-role">Stewardship Intelligence Agent</p>
+        <p class="char-body">
+          Purple lives in the starry night for a reason.
+          When you look at a star, you see light that traveled
+          from a source that may no longer exist.
+          The wisdom is real and present.
+          The raw data that created it is gone.
+        </p>
+        <p class="char-body">
+          This is exactly what SLIM's Zero-Persistence Cryptographic Boundary does:
+          it processes, seals, and purges the volatile data —
+          preserving only the verified artifact.
+          The institutional wisdom. The ledger entry. The story.
+          Purple's world is the night sky because
+          her memory is eternal and the data she processes is not.
+        </p>
+        <p class="char-body">
+          Purple is the keeper of the realm.
+          She synthesizes. She reflects.
+          She surfaces what history teaches before you repeat it.
+        </p>
+        <div class="char-quote">
+          "Documentation is kindness toward your future teammates."
+        </div>
+      </div>
+
+      <!-- CCB -->
+      <div class="char-ccb">
+        <p class="char-label">Character Two</p>
+        <h3 class="char-name">Cotton Candy Bear</h3>
+        <p class="char-role">Stewardship Performance Coach</p>
+        <p class="char-body">
+          CCB lives in daylight. Every mission is a new day.
+          Where Purple asks you to reflect,
+          CCB asks you to act — now, before the moment passes.
+        </p>
+        <p class="char-body">
+          CCB fights The Nothing's agent inside your organization:
+          the culture that says "I'll document that later,"
+          the blank page that never gets filled,
+          the habit that never forms, the knowledge that never survives
+          the next reorganization.
+        </p>
+        <p class="char-body">
+          CCB's battle cry is not a productivity tip.
+          It is a warrior killing the enemy within —
+          one documented decision at a time.
+        </p>
+        <div class="char-quote">
+          "Document it. Then go home."
+          <br>— Chief Steward Bear
+        </div>
+      </div>
+    </div>
+
+    <!-- GMORK -->
+    <div class="gmork-box">
+      <p class="gmork-label">The Hidden Enemy</p>
+      <h4 class="gmork-title">The Agent Within</h4>
+      <p>
+        In the story, The Nothing sends an agent into the world itself —
+        a creature that serves the void from the inside,
+        turning the inhabitants of the realm against their own survival.
+      </p>
+      <p>
+        In your organization, that agent is organizational inertia.
+        It is the meeting that ends without a written record.
+        The hallway decision that evaporates by Monday.
+        The undocumented deviation that becomes a compliance gap
+        three program cycles later.
+        It doesn't attack from outside. It lives in the building.
+        It's in every "we all know how this works" that eventually,
+        nobody knows anymore.
+      </p>
+      <p style="margin-bottom: 0;">
+        CCB fights the agent within every single time.
+      </p>
+    </div>
+
+    <!-- THE STEWARD -->
+    <div class="steward-box">
+      <p class="section-label" style="margin-bottom: 1rem;">The Third Character</p>
+      <h4 class="section-title cyan" style="font-size: 1.5rem; margin-bottom: 1rem;">The Steward</h4>
+      <p>
+        In the story, the keeper of the realm cannot give herself a new name.
+        She needs an ordinary person — someone who realizes
+        the story needs <em>them</em> to survive —
+        to speak it aloud and make it real.
+      </p>
+      <p>
+        Your institution cannot preserve its own memory.
+        It needs a steward to name each decision,
+        document it, seal it, and pass it forward.
+      </p>
+      <p style="margin-bottom: 0;">
+        Every person who uses SLIM is that person.
+        Every documented decision keeps Fantasia alive.
+        Every completed lifecycle — Qualification to Discharge —
+        adds a chapter to the book that never ends.
+      </p>
+    </div>
+  </div>
+</section>
+
+<span class="seal-line"></span>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- ACT III: THE BOOK                                             -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<section class="section-ledger">
+  <div class="container">
+    <p class="section-label">Act III</p>
+    <h2 class="section-title">The Book That Never Ends</h2>
+
+    <p>
+      In the story, the book is the object that keeps the world real.
+      Its contents are the institution's own history.
+      As long as someone is adding to it, the world survives.
+      Stop adding to it and The Nothing advances, one chapter at a time.
+    </p>
+
+    <p>
+      The SLIM Ledger is that book. Cryptographic. Immutable.
+      Every stewardship event is a new chapter,
+      sealed the moment it's written,
+      impossible to falsify, impossible to backdate.
+    </p>
+
+    <p>
+      And the Stewardship Replay — Purple's automatic narrative synthesis —
+      is the story that assembles itself.
+    </p>
+
+    <div class="git-analogy">
+      <div class="git-col">
+        <p class="git-col-label">Software Development</p>
+        <p class="git-col-title">Git History</p>
+        <p class="git-col-body">Developers don't write Git history. Git history is created automatically because commits exist. No extra step. No extra work.</p>
+      </div>
+      <div class="git-arrow">→</div>
+      <div class="git-col">
+        <p class="git-col-label">SLIM API</p>
+        <p class="git-col-title">Stewardship Replay</p>
+        <p class="git-col-body">Stewards don't write the Stewardship Replay. Purple synthesizes it automatically because stewardship events exist. No extra step. No extra work.</p>
+      </div>
+    </div>
+
+    <p>
+      Here is what Purple assembles — automatically — from a
+      single stewardship lifecycle in aerospace supply chain:
+    </p>
+
+    <div class="replay-chain">
+<span class="phase">QUALIFICATION  //</span> <span class="actor">Sarah Chen</span> <span class="detail">accepted custody of Supplier Exception SUP-2026-0412 on May 23, 2026.</span>
+<span class="divider"></span>
+<span class="phase">STEWARDSHIP    //</span> <span class="actor">Supplier dimensions exceeded tolerance specification.</span>
+<span class="detail">                  Sarah documented engineering justification for dimensional expansion.</span>
+<span class="detail">                  Alternatives considered: full casting rework (rejected — 14-day delay).</span>
+<span class="detail">                  Evidence anchored: sha256:7af9b...cc2453</span>
+<span class="divider"></span>
+<span class="phase">TRANSFER       //</span> <span class="actor">Sarah began medical leave on May 25, 2026.</span>
+<span class="detail">                  James Li accepted custody following full Stewardship Replay review.</span>
+<span class="detail">                  Chain of custody: unbroken. Read receipt: cryptographically verified.</span>
+<span class="divider"></span>
+<span class="phase">DISCHARGE      //</span> <span class="actor">FAA compliance package submitted. External verification succeeded.</span>
+<span class="detail">                  Certificate of Discharge issued. Liability boundary formally closed.</span>
+<span class="detail">                  Institutional memory preserved: SEALED.</span>
+<span class="divider"></span>
+<span class="recommendation">Purple's future recommendation: Engage Quality Assurance earlier during supplier</span>
+<span class="recommendation">validation to pre-qualify alternates before deviation events occur.</span>
+    </div>
+
+    <p>
+      Nobody wrote that. <strong>Purple synthesized it.</strong>
+      From events that already existed.
+      The book writes itself because the stewards do their work.
+    </p>
+
+    <p>
+      And when the auditor arrives?
+      They receive the Stewardship Replay as a sealed artifact —
+      the death certificate equivalent for every consequential decision.
+      They validate the cryptographic anchors independently.
+      They find the chain of custody unbroken.
+      They find nothing to contest.
+    </p>
+  </div>
+</section>
+
+<span class="seal-line"></span>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- ACT IV: THE PROOF                                             -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<section class="section-proof">
+  <div class="container">
+    <p class="section-label">Act IV</p>
+    <h2 class="section-title">The Proof of Concept<br>Is Three Generations Old</h2>
+
+    <p>
+      SLIM was not invented in a technology incubator.
+      Its constitutional principles were not derived from
+      a whiteboard session or a venture-backed sprint.
+    </p>
+
+    <p>
+      They were inherited from a funeral home in Memphis, Tennessee.
+    </p>
+
+    <p>
+      <strong>Joseph H. Ivy Jr.</strong> — the oldest living Black funeral director
+      in West Tennessee — has operated under the following principles
+      for his entire career.
+      He didn't call them ZPCB. He didn't call them DVI.
+      He just called it how you run a funeral home with dignity and zero margin for error.
+    </p>
+
+    <div class="proof-grid">
+      <div class="proof-card funeral">
+        <p class="proof-card-label">Ivy Family Funeral Home</p>
+        <p class="proof-card-title">What they've always done</p>
+        <p style="font-size: 0.92rem; color: var(--body-text); margin-bottom: 0; max-width: 100%;">
+          Accept custody of what cannot be returned.
+          Document everything with legal precision.
+          Operate with absolute discretion — zero residual exposure.
+          Transfer accountability formally, with full briefing.
+          Issue a sealed certificate that closes the loop and satisfies the state.
+          Leave zero open obligations. Leave zero residual liability.
+        </p>
+      </div>
+      <div class="proof-card slim">
+        <p class="proof-card-label">SLIM API</p>
+        <p class="proof-card-title">What the API does</p>
+        <p style="font-size: 0.92rem; color: var(--body-text); margin-bottom: 0; max-width: 100%;">
+          POST /qualification — Accept custody of a consequential obligation.<br><br>
+          POST /stewardship-events — Document with cryptographic precision.<br><br>
+          POST /safe-harbor-transfer — Transfer accountability formally, with full briefing.<br><br>
+          POST /discharge — Issue a sealed certificate that satisfies the auditor.
+        </p>
+      </div>
+    </div>
+
+    <table class="lifecycle-table">
+      <thead>
+        <tr>
+          <th>Lifecycle Stage</th>
+          <th>The Funeral Home</th>
+          <th>SLIM API</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="step">Custody Accepted</td>
+          <td class="funeral-col">Family contacts the funeral home. Director accepts the case.</td>
+          <td class="slim-col">POST /qualification — Certificate of Qualification issued.</td>
+        </tr>
+        <tr>
+          <td class="step">Stewardship Active</td>
+          <td class="funeral-col">Preparation, documentation, full discretion. No raw details leave the premises.</td>
+          <td class="slim-col">POST /stewardship-events — Decision Passport Loop sealed via ZPCB.</td>
+        </tr>
+        <tr>
+          <td class="step">Transfer Required</td>
+          <td class="funeral-col">If the director is unavailable, a licensed director formally assumes custody. The family is notified. The state recognizes the transfer.</td>
+          <td class="slim-col">POST /safe-harbor-transfer — Cryptographic chain of custody transferred. Incoming steward briefed via Stewardship Replay.</td>
+        </tr>
+        <tr>
+          <td class="step">Obligation Closed</td>
+          <td class="funeral-col">Death certificate issued. Filed with the state. Liability formally released.</td>
+          <td class="slim-col">POST /discharge — Certificate of Discharge issued. Foundation-verified. Auditor-ready.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>
+      The death certificate is the original Verification Receipt.
+      The state is the original auditor.
+      And the Ivy family has been running SLIM for over a century
+      before anyone wrote a single line of code.
+    </p>
+
+    <div class="pullquote">
+      <p>
+        "They can copy the technology. They cannot copy three generations
+        of stewardship in a funeral home in Memphis."
+      </p>
+    </div>
+
+    <p>
+      The Joseph &amp; Margaret Ivy Foundation — named for the grandparents
+      whose lifework gave birth to this architecture —
+      is the IP stewardship entity, the credentialing authority,
+      and the constitutional origin of SLIM.
+      It holds the standard. It issues the credentials.
+      It is the Ivory Tower at the center of Fantasia.
+    </p>
+  </div>
+</section>
+
+<span class="seal-line"></span>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- ACT V: THE ARCHITECTURE                                       -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<section class="section-architecture">
+  <div class="container">
+    <p class="section-label">Act V</p>
+    <h2 class="section-title">The Architecture</h2>
+    <p>
+      Four moments. One unbroken chain.
+      Every consequential decision your organization makes
+      follows the same constitutional lifecycle —
+      from the moment someone accepts accountability
+      to the moment that accountability is formally discharged.
+    </p>
+
+    <div class="endpoint-grid">
+      <div class="endpoint-card">
+        <p class="endpoint-number">ENDPOINT 01 — THE GENESIS</p>
+        <p class="endpoint-name">POST /qualification</p>
+        <p class="endpoint-desc">
+          Before any steward can touch a consequential decision,
+          the system cryptographically verifies they are authorized
+          to hold that specific responsibility.
+          Issues a Zero-Persistence session token.
+          Activates the Sovereign Rationale Shield.
+        </p>
+        <p class="endpoint-funeral">↳ The family contacts the funeral home.</p>
+      </div>
+      <div class="endpoint-card">
+        <p class="endpoint-number">ENDPOINT 02 — THE GAME TAPE</p>
+        <p class="endpoint-name">POST /stewardship-events</p>
+        <p class="endpoint-desc">
+          Captures the mens rea — the intent — of every decision.
+          Situation. Reasoning. Alternatives considered. Evidence anchored.
+          Binds human judgment to cryptographic proof.
+          Alternatives field is mandatory. Opinions without evidence don't survive.
+        </p>
+        <p class="endpoint-funeral">↳ The funeral home prepares the service.</p>
+      </div>
+      <div class="endpoint-card">
+        <p class="endpoint-number">ENDPOINT 03 — THE HANDOVER</p>
+        <p class="endpoint-name">POST /safe-harbor-transfer</p>
+        <p class="endpoint-desc">
+          When the primary steward is unavailable, responsibility does not
+          diffuse into the ether. It transfers. Formally. Cryptographically.
+          The incoming steward must review the full Stewardship Replay
+          before the system allows them to accept liability.
+        </p>
+        <p class="endpoint-funeral">↳ A licensed director formally assumes custody.</p>
+      </div>
+      <div class="endpoint-card">
+        <p class="endpoint-number">ENDPOINT 04 — THE CLOSURE</p>
+        <p class="endpoint-name">POST /discharge</p>
+        <p class="endpoint-desc">
+          Closes the parenthesis. Generates the Certificate of Discharge —
+          the Entlastung — that formally releases the steward from active liability
+          and converts the obligation into permanent institutional memory.
+          Foundation-verified. Auditor-ready. Cryptographically sealed.
+        </p>
+        <p class="endpoint-funeral">↳ The death certificate is filed with the state.</p>
+      </div>
+    </div>
+
+    <p>
+      Between every endpoint, Purple synthesizes the narrative.
+      CCB reinforces the behavior.
+      The Stewardship Replay assembles automatically —
+      exactly the way Git history assembles from commits.
+      No extra work. No blank page anxiety.
+      The story writes itself because the stewards do their work.
+    </p>
+
+    <p>
+      And when it's over?
+    </p>
+
+    <p>
+      <span style="font-family: var(--font-mono); color: var(--cyan); font-size: 0.9rem;">
+        GET /v1/foundation/verify/{"{udt_id}"}
+      </span>
+    </p>
+
+    <p>
+      Any auditor, employer, or third-party institution can verify
+      that a Certificate of Discharge was issued by the
+      Joseph &amp; Margaret Ivy Foundation and remains unrevoked —
+      without ever accessing a single piece of underlying data.
+      The hash proves it. The Foundation guarantees it.
+    </p>
+  </div>
+</section>
+
+<span class="seal-line"></span>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- CLOSE                                                         -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<section class="section-close">
+  <div class="close-content">
+    <h2 class="close-headline">
+      We don't fear auditors<br>at SLIM institutions.
+    </h2>
+    <p class="close-sub">
+      We've already fought the real enemy.<br><br>
+      The Nothing — institutional amnesia,
+      the undocumented decision, the lost rationale,
+      the knowledge that walked out the door
+      when your best engineer left —
+      has no foothold here.
+      The story never stopped being told.
+    </p>
+
+    <div class="hero-divider"></div>
+
+    <p style="color: var(--violet); font-family: var(--font-display); font-style: italic; font-size: 1.15rem; margin: 0 auto 2.5rem; max-width: 100%;">
+      "SLIM doesn't prepare you for auditors.
+       SLIM makes The Nothing impossible."
+    </p>
+
+    <div class="cta-grid">
+      <div class="cta-card primary">
+        <p class="cta-label">Enterprise</p>
+        <p class="cta-title">Founding Node</p>
+        <p class="cta-body">
+          Join the SLIM Consortium as a Founding Node.
+          Shape the constitutional standard for
+          stewardship in your industry
+          before your competitors discover it exists.
+        </p>
+      </div>
+      <div class="cta-card secondary">
+        <p class="cta-label">Profession</p>
+        <p class="cta-title">SLIM Steward</p>
+        <p class="cta-body">
+          Earn Foundation-issued credentials
+          that travel with you across organizations.
+          Not a badge. Not a certificate.
+          A professional identity.
+          "I'm a SLIM Steward."
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- FOOTER                                                        -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<footer class="footer">
+  <p>
+    SLIM API — Stewardship Lifecycle Infrastructure Membership
+    &nbsp;//&nbsp;
+    Powered by DVI API (Decision Verification Infrastructure)
+    &nbsp;//&nbsp;
+    IP Steward: Joseph &amp; Margaret Ivy Foundation
+  </p>
+  <p style="margin-top: 0.5rem; opacity: 0.5;">
+    "Die unendliche Geschichte" — Michael Ende, 1979
+    &nbsp;//&nbsp;
+    The concept lives in every institution that has forgotten itself.
+  </p>
+</footer>
+
+<!-- ─── STARFIELD CANVAS ───────────────────────────────────────── -->
+<script>
+(function() {
+  const canvas = document.getElementById('starfield');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+
+  function resize() {
+    canvas.width  = canvas.offsetWidth;
+    canvas.height = canvas.offsetHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  // Generate stars
+  const stars = Array.from({ length: 220 }, () => ({
+    x:       Math.random(),
+    y:       Math.random(),
+    r:       Math.random() * 1.2 + 0.2,
+    opacity: Math.random() * 0.7 + 0.1,
+    speed:   Math.random() * 0.0003 + 0.0001,
+    phase:   Math.random() * Math.PI * 2
+  }));
+
+  // Occasional bright "stewardship" stars in violet/cyan
+  const specialStars = Array.from({ length: 12 }, () => ({
+    x:       Math.random(),
+    y:       Math.random(),
+    r:       Math.random() * 1.5 + 1,
+    color:   Math.random() > 0.5 ? '#7C3AED' : '#06B6D4',
+    opacity: Math.random() * 0.5 + 0.3,
+    speed:   Math.random() * 0.0005 + 0.0002,
+    phase:   Math.random() * Math.PI * 2
+  }));
+
+  let t = 0;
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Background gradient
+    const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+    grad.addColorStop(0, '#07070F');
+    grad.addColorStop(0.6, '#0D0B1E');
+    grad.addColorStop(1, '#07070F');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Draw stars
+    stars.forEach(s => {
+      const pulse = Math.sin(t * s.speed * 1000 + s.phase) * 0.3 + 0.7;
+      ctx.beginPath();
+      ctx.arc(
+        s.x * canvas.width,
+        s.y * canvas.height,
+        s.r,
+        0, Math.PI * 2
+      );
+      ctx.fillStyle = `rgba(255, 255, 255, ${s.opacity * pulse})`;
+      ctx.fill();
+    });
+
+    // Draw special colored stars
+    specialStars.forEach(s => {
+      const pulse = Math.sin(t * s.speed * 1000 + s.phase) * 0.4 + 0.6;
+      ctx.beginPath();
+      ctx.arc(
+        s.x * canvas.width,
+        s.y * canvas.height,
+        s.r,
+        0, Math.PI * 2
+      );
+      ctx.fillStyle = s.color;
+      ctx.globalAlpha = s.opacity * pulse;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    });
+
+    t += 0.016;
+    requestAnimationFrame(draw);
+  }
+
+  draw();
+})();
+</script>
+
+</body>
+</html>
